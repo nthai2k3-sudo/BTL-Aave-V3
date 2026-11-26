@@ -1,0 +1,8 @@
+.graph-api-key
+__pycache__/
+data/raw/case-cache/
+results/
+
+data/history/
+contracts/node_modules/
+contracts/artifact.json

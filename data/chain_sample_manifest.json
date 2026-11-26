@@ -1,0 +1,14 @@
+{
+  "scope": "pair-level public archival data; borrower universe is not a snapshot",
+  "liquidation_full_window": true,
+  "events_file": "liquidations.csv",
+  "rpc_source": "https://eth.drpc.org",
+  "oracle_resolution": "Aave oracle end-of-block readings at sampled and event blocks; not every price update",
+  "first_block": 23543616,
+  "last_block": 23557920,
+  "first_block_utc": "2025-10-10 00:00:11+00:00",
+  "last_block_utc": "2025-10-11 23:59:59+00:00",
+  "oracle_samples": 156,
+  "pair_liquidation_events": 107,
+  "known_full_case": false
+}
