@@ -1,0 +1,7 @@
+{
+  "devDependencies": {
+    "@foundry-rs/anvil-win32-amd64": "1.5.1",
+    "ethers": "6.15.0",
+    "solc": "0.8.30"
+  }
+}

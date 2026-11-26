@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b111a">
+  <title>Thanh lý Aave V3 · WETH/USDC</title>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script src="app.js?v=6" defer></script>
+  <script src="sepolia.js?v=5" defer></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="masthead">
+      <div><div class="market">Aave V3 · Ethereum</div><h1>Thanh lý WETH/USDC</h1></div>
+      <nav aria-label="Màn hình dashboard">
+        <button id="abm-tab" type="button" aria-controls="abm-panel" aria-pressed="true">ABM đối chứng</button>
+        <button id="history-tab" type="button" aria-controls="history-panel" aria-pressed="false">Tua giá lịch sử</button>
+        <button id="demo-tab" type="button" aria-controls="demo-panel" aria-pressed="false">Demo Sepolia</button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <p id="load-error" class="notice error" role="alert" hidden></p>
+    <section id="abm-panel" aria-labelledby="abm-title">
+      <div class="section-head">
+        <div><h2 id="abm-title">Sau khi thanh lý bắt đầu</h2>
+          <p>So hai lượt mô phỏng từ mốc B, rồi mở giá Binance để đối chiếu.</p></div>
+        <span id="abm-case-label" class="case-label"></span>
+      </div>
+          <div class="toolbar">
+            <label>Ngày (UTC)<select id="abm-day"></select></label>
+            <label>Đường nền<select id="baseline"><option value="dynamic">Lịch sử tương tự</option><option value="flat">Đi ngang</option></select></label>
+            <label>Đường số<select id="path"></select></label>
+            <label>Phản hồi<select id="level"></select></label>
+            <label>Cửa sổ<select id="window"><option value="15">15 phút</option><option value="60" selected>60 phút</option><option value="120">120 phút</option></select></label>
+            <button type="button" data-demo="2025-11-04">04/11 · Chạm sớm</button>
+            <button type="button" data-demo="2025-11-21">21/11 · Chạm thêm</button>
+          </div>
+      <p id="abm-load-status" role="status"></p>
+      <button id="abm-retry" type="button" hidden>Thử lại</button>
+      <div id="abm-content" hidden>
+      <div class="workspace">
+        <div class="chart-panel">
+          <div class="legend" aria-label="Chú giải đường giá">
+            <span><i class="off-key"></i>ABM tắt</span><span><i class="on-key"></i>ABM bật</span>
+            <span id="binance-key" hidden><i class="binance-key"></i>Binance thật</span>
+            <span><i class="source-key"></i>Cụm nguồn</span><span><i class="target-key"></i>Cụm đích</span>
+            <div id="abm-heat-key" class="heat-key" aria-label="Thang dư nợ tại snapshot"></div>
+          </div>
+          <div class="chart-wrap"><canvas id="abm-chart" role="img" tabindex="0" aria-describedby="abm-heat-detail" aria-label="Đường giá mô phỏng và dư nợ theo ô giá. Dùng phím mũi tên lên hoặc xuống để xem ô."></canvas><div id="abm-event-popup" class="chart-event-popup" role="tooltip" hidden></div></div>
+          <p id="abm-thresholds" class="chart-rules"></p>
+          <p id="abm-heat-detail" class="heat-detail" aria-live="polite"></p>
+          <div class="chart-footer">
+            <span id="abm-annotation"></span>
+            <button id="show-binance" type="button" class="action" aria-pressed="false">Hiện giá Binance thật</button>
+          </div>
+        </div>
+        <aside class="readout" aria-labelledby="detail-title">
+          <h3 id="detail-title">Kết quả của đường đang xem</h3>
+          <p id="abm-zones" class="muted"></p>
+          <p class="event-rules">Dùng lần đầu mỗi sự kiện trong cửa sổ. Hồi qua nguồn khi hai nến liên tiếp đóng trên mép trên nguồn.</p>
+          <div id="abm-events"></div>
+        </aside>
+      </div>
+      <div class="report-grid">
+        <section class="report" aria-labelledby="paths-title">
+          <h3 id="paths-title">Cả 5 đường nền</h3>
+          <div id="path-results"></div>
+        </section>
+        <section class="report" aria-labelledby="study-title">
+          <h3 id="study-title">Kết quả toàn mẫu</h3>
+          <div id="study-results"></div>
+        </section>
+      </div>
+      </div>
+    </section>
+    <section id="history-panel" aria-labelledby="history-title" hidden>
+      <div class="section-head"><div><h2 id="history-title">Tua giá trên heatmap</h2>
+        <p>Dư nợ tại snapshot 00:00 UTC, hiển thị theo ô giá 0,1%. Nến chỉ đánh dấu vùng spot đã chạm.</p></div></div>
+      <div class="chart-panel">
+        <div class="toolbar history-controls">
+          <label>Ngày (UTC)<select id="history-day"></select></label>
+          <label>Dải theo dõi<select id="history-band"></select></label>
+          <div id="heat-key" class="heat-key" aria-label="Thang dư nợ USDC"></div>
+        </div>
+        <div class="chart-wrap"><canvas id="history-chart" role="img" tabindex="0" aria-describedby="heat-cell-detail" aria-label="Nến Binance theo phút và heatmap dư nợ. Dùng phím mũi tên lên hoặc xuống để xem ô giá."></canvas></div>
+        <div class="playback">
+          <button id="play" type="button" class="action">Phát</button>
+          <button id="restart" type="button">Về đầu</button>
+          <label class="scrub"><span id="clock">00:00 UTC</span><input id="time" type="range" min="0" max="1440" value="0" aria-label="Số nến hiển thị"></label>
+        </div>
+        <p id="heat-cell-detail" class="heat-detail" aria-live="polite">Rê chuột hoặc chạm một ô để xem dư nợ lúc 00:00 UTC.</p>
+        <p id="history-status" class="chart-footer" aria-live="polite"></p>
+      </div>
+      <section class="report" aria-labelledby="history-results-title">
+        <h3 id="history-results-title">Tỷ lệ chạm theo khoảng cách</h3>
+        <div class="toolbar filters">
+          <label>Giai đoạn<select id="period"><option value="all">Toàn mẫu</option><option value="pre">Trước sự kiện</option><option value="post">Sau sự kiện</option></select></label>
+          <label>Biến động<select id="volatility"><option value="all">Tất cả</option><option value="low">Thấp</option><option value="high">Cao</option></select></label>
+          <label>Dải 0–1%<select id="boundary"><option value="strict">Giữ, xét chạm nghiêm</option><option value="exclude">Loại dải 0–1%</option></select></label>
+          <label>Ngưỡng dư nợ<select id="scope"><option value="common">Chung toàn mẫu</option><option value="within_period">Riêng từng giai đoạn</option></select></label>
+        </div>
+        <div id="history-results"></div>
+      </section>
+    </section>
+    <section id="demo-panel" aria-labelledby="demo-title" hidden>
+      <div class="section-head"><div><h2 id="demo-title">Demo thanh lý trên Sepolia</h2>
+      <p>Theo dõi từng giao dịch từ nạp thế chấp đến đóng vị thế.</p></div></div>
+      <div class="demo-wallet">
+        <button id="demo-connect" type="button">Kết nối ví</button>
+        <button id="demo-switch" type="button">Đổi tài khoản</button>
+        <button id="demo-logout" type="button">Ngắt kết nối ví</button>
+        <span id="demo-account"></span>
+      </div>
+      <p id="demo-status" class="notice" role="status"></p>
+      <details class="report" id="demo-setup">
+        <summary>Thiết lập hợp đồng và ba ví</summary>
+        <form id="demo-config" class="demo-form">
+          <label>WETH <input name="weth" required></label>
+          <label>Ví người vay <input name="borrower" required></label>
+          <label>Ví quản trị <input name="admin" required></label>
+          <label>Ví liquidator <input name="liquidator" required></label>
+          <label>Hợp đồng đã triển khai <input name="contract" placeholder="Để trống nếu triển khai mới"></label>
+          <button type="submit">Lưu cấu hình</button>
+          <button id="demo-deploy" type="button">Triển khai trên Sepolia</button>
+        </form>
+        <div class="demo-wallet">
+          <button data-demo-action="fund" type="button">Nạp vốn 20 USDC</button>
+          <button data-demo-action="approveWeth" type="button">Cấp quyền 0,02 WETH</button>
+          <button data-demo-action="approveRepay" type="button">Cấp quyền trả nợ 10 USDC</button>
+          <button data-demo-action="approveLiquidate" type="button">Cấp quyền thanh lý 30 USDC</button>
+        </div>
+      </details>
+      <div class="report demo-run">
+        <div class="demo-wallet">
+          <button id="demo-half" type="button">Giảm vừa · 50%</button>
+          <button id="demo-full" type="button">Giảm sâu · Trả 100% nợ</button>
+          <a id="demo-contract-link" target="_blank" rel="noopener noreferrer" hidden>Xem hợp đồng trên Etherscan</a>
+        </div>
+        <p id="demo-stage"></p>
+        <dl id="demo-position"></dl>
+        <div class="demo-form">
+          <label>Nạp WETH <input id="demo-collateral" inputmode="decimal" value="0.01"></label>
+          <label>Vay USDC <input id="demo-debt" inputmode="decimal" value="20"></label>
+          <label>Giá WETH thử nghiệm <input id="demo-price" inputmode="decimal"></label>
+          <button id="demo-suggest" type="button">Điền giá kịch bản</button>
+          <button id="demo-reset" type="button">Điền giá ban đầu</button>
+          <label>Trả nợ USDC <input id="demo-repay" inputmode="decimal"></label>
+          <button id="demo-repay-all" type="button">Điền toàn bộ nợ</button>
+          <label>Rút WETH <input id="demo-withdraw" inputmode="decimal"></label>
+          <button id="demo-withdraw-max" type="button">Điền mức rút tối đa</button>
+        </div>
+        <p id="demo-preview"></p>
+        <div class="demo-wallet">
+          <button data-demo-action="deposit" type="button">Nạp WETH</button>
+          <button data-demo-action="borrow" type="button">Vay USDC</button>
+          <button data-demo-action="setPrice" type="button">Cập nhật giá</button>
+          <button data-demo-action="liquidate" type="button">Thanh lý</button>
+          <button data-demo-action="repay" type="button">Trả nợ</button>
+          <button data-demo-action="withdraw" type="button">Rút WETH</button>
+          <button id="demo-refresh" type="button">Làm mới số liệu</button>
+        </div>
+      </div>
+      <section class="report" aria-labelledby="demo-log-title">
+        <div class="demo-wallet">
+          <h3 id="demo-log-title">Giao dịch dây hiện tại</h3>
+          <button id="demo-history-toggle" type="button" aria-expanded="false" aria-controls="demo-history">Lịch sử</button>
+        </div>
+        <p id="demo-transactions-empty">Nhật ký sẽ bắt đầu khi xác nhận giao dịch nạp WETH mở vị thế.</p>
+        <ol id="demo-transactions"></ol>
+        <div id="demo-history" hidden>
+          <p id="demo-history-empty">Chưa có dây cũ đã lưu trong trình duyệt này.</p>
+          <div id="demo-history-list"></div>
+        </div>
+        <div id="demo-replacement" class="demo-form" hidden>
+          <label>Hash đã xác nhận nếu giao dịch bị thay thế <input id="demo-replacement-hash"></label>
+          <button id="demo-recover" type="button">Đối chiếu giao dịch thay thế</button>
+        </div></section>
+    </section>
+  </main>
+</body>
+</html>
