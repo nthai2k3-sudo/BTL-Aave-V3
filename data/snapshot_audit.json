@@ -1,0 +1,9 @@
+{
+  "block_number": 23549569,
+  "indexed_positions": 2938,
+  "audited_positions": 2893,
+  "removed_zero_usdc_debt": 45,
+  "removed_scope_mismatch": 0,
+  "updated_balances_or_threshold": 1081,
+  "coverage": "verified all rows included in the subgraph snapshot"
+}

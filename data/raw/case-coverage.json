@@ -1,0 +1,7 @@
+{
+  "last_block": 23557920,
+  "oracle_coverage": "end-of-block snapshots at selected blocks, including all event blocks",
+  "liquidation_coverage": "all Aave V3 WETH/USDC logs in the two-day UTC window",
+  "first_block": 23543616,
+  "raw_liquidation_events": 107
+}

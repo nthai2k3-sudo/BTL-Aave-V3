@@ -1,0 +1,16 @@
+{
+  "chain_id": 1,
+  "pool_address": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+  "cutoff_utc": "2025-10-10 20:00:00+00:00",
+  "block_number": 23549569,
+  "block_time_utc": "2025-10-10 19:59:59+00:00",
+  "block_hash": "0x519eff0c10949a1028bcb7cd662275bf6664155181fe5d386e38a3a9ab4d95c7",
+  "next_block_time_utc": "2025-10-10 20:00:11+00:00",
+  "subgraph": "Cd2gEDVeqnjBn1hSeqFMitw8Q1iiyV9FYUZkLNRcL87g",
+  "candidate_users": 13746,
+  "selected_positions": 2938,
+  "weth_reserve_bonus_fraction": "0.0500",
+  "weth_normalized_income": 1053921683341035476449937328,
+  "usdc_normalized_variable_debt": 1197237614009483750918462285,
+  "extracted_utc": "2026-11-23 10:29:14.847088+00:00"
+}
